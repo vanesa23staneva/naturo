@@ -1,0 +1,242 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+
+interface Props { onBack: () => void; }
+
+const C = "#00d4ff";
+
+const PHOTOS = {
+  hero:    "https://images.unsplash.com/photo-1569918970203-ea053ffda098?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1080",
+  dj:      "https://images.unsplash.com/photo-1530649159659-c8beb2992433?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800",
+  mixing:  "https://images.unsplash.com/photo-1602167098991-7cdbfeb0f8d9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800",
+  beach:   "https://images.unsplash.com/photo-1662950267280-0cdf5f7139b4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800",
+  sunset:  "https://images.unsplash.com/photo-1625320867714-0fe4625f48ec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800",
+  crowd:   "https://images.unsplash.com/photo-1656076495328-a11c1bd59afa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800",
+};
+const PHOTO2 = {
+  bar: "/PHOTO2/bar.jpg",
+  dance: "/PHOTO2/dance.jpg",
+  nightclub: "/PHOTO2/nightclub.jpg",
+  cok: "/PHOTO2/cok.jpg",
+};
+
+const TABS = [
+  { key: "music",    label: "Die Musik",      img: PHOTOS.dj,
+    tags: ["House", "Techno", "Afro", "Latin", "Caribbean", "Live Musik"],
+    desc: "Jeder Abend trägt seine eigene Energie. Von Sunset Sessions bis zu energiegeladenen Nächten — Musik verbindet." },
+  { key: "community",label: "Community",      img: PHOTOS.crowd,
+    tags: ["Reisende", "Künstler", "Locals", "Kreative"],
+    desc: "ORUTAN bringt Menschen aus aller Welt zusammen. Niemand fragt, woher du kommst. Wichtiger ist, welche Energie du mitbringst." },
+  { key: "artists",  label: "Künstler",       img: PHOTOS.mixing,
+    tags: ["Internationale DJs", "Lokale Talente", "Live Performances", "Art"],
+    desc: "ORUTAN schafft nicht nur Unterhaltung — sondern Möglichkeiten. Ein Ort, an dem Talente sichtbar werden." },
+];
+
+const LEVEL_THRESHOLDS = [
+  { name: "Traveler",  required: 10, nights: "2 Freinächte",    pct: 100, color: "#5baac8", unlocked: true  },
+  { name: "Adventure", required: 20, nights: "5 Freinächte",    pct: 100, color: "#10b981", unlocked: true  },
+  { name: "Voyager",   required: 30, nights: "7 Freinächte",    pct: 77,  color: "#00d4ff", unlocked: false },
+  { name: "Lifestyle", required: 50, nights: "10 Nächte/Jahr",  pct: 46,  color: "#fbbf24", unlocked: false },
+  { name: "Elite",     required: 70, nights: "10 Nächte für 2", pct: 33,  color: "#f59e0b", unlocked: false },
+];
+const USER_NFTS = 23;
+
+export function OrutanPage({ onBack }: Props) {
+  const [activeTab, setActiveTab] = useState(0);
+  const nextLevel = LEVEL_THRESHOLDS.find(l => USER_NFTS < l.required) || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1];
+  const progress = Math.min((USER_NFTS / nextLevel.required) * 100, 100);
+  const userLevel = LEVEL_THRESHOLDS.filter(l => USER_NFTS >= l.required).pop() || LEVEL_THRESHOLDS[0];
+
+  return (
+    <div className="relative min-h-screen overflow-hidden" style={{ background: "#010608" }}>
+      <div className="fixed inset-0" style={{ backgroundImage: `linear-gradient(${C}05 1px,transparent 1px),linear-gradient(90deg,${C}05 1px,transparent 1px)`, backgroundSize: "40px 40px", zIndex: 0 }} />
+      <div className="fixed inset-0" style={{ background: `radial-gradient(ellipse at 20% 50%, ${C}10 0%, rgba(1,6,8,0.9) 60%, #010608 100%)`, zIndex: 0 }} />
+
+      <div className="relative" style={{ zIndex: 10 }}>
+        {/* NAV */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2" style={{ borderBottom: `1px solid ${C}22`, background: "rgba(3,11,24,0.95)" }}>
+          <div className="flex flex-wrap items-center gap-2">
+            <motion.button onClick={onBack} whileHover={{ x: -2 }} whileTap={{ scale: 0.95 }} style={{ fontFamily: "var(--font-mono,'Menlo',monospace)", fontSize: 11, color: C, background: "transparent", border: "none", cursor: "pointer" }}>← Zurück</motion.button>
+            <span style={{ fontFamily: "var(--font-display,'Orbitron',sans-serif)", fontWeight: 800, fontSize: 14, color: "#fff", letterSpacing: "0.1em" }}>
+              <span style={{ color: C }}>ORUTAN</span> CLUB
+            </span>
+          </div>
+          <div className="flex items-center gap-4">
+            <span style={{ color: "#5baac8", fontSize: 10, fontFamily: "var(--font-body,'Rajdhani',sans-serif)" }}>NFT-Kapital gesammelt:</span>
+            <span style={{ color: C, fontFamily: "var(--font-display,'Orbitron',sans-serif)", fontSize: 12, fontWeight: 700 }}>$2.458.300</span>
+            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.96 }} style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.4)", borderRadius: 4, color: "#ef4444", fontSize: 10, fontFamily: "var(--font-display,'Orbitron',sans-serif)", padding: "6px 15px", cursor: "pointer" }}>Wallet trennen</motion.button>
+          </div>
+        </div>
+
+        <div className="flex flex-col md:flex-row" style={{ minHeight: "calc(100vh - 41px)" }}>
+          {/* LEFT */}
+          <div className="hidden md:flex md:flex-col gap-3 p-4 shrink-0" style={{ width: 200, borderRight: `1px solid ${C}20`, background: "rgba(3,11,24,0.6)" }}>
+            <motion.div initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }} className="rounded-xl p-4" style={{ background: "rgba(0,20,45,0.7)", border: `1px solid ${C}35` }}>
+              <div className="flex items-center gap-2 mb-3">
+                <div className="flex items-center justify-center rounded-full" style={{ width: 36, height: 36, background: "linear-gradient(135deg,#0d9488,#0891b2)", border: `2px solid ${C}80`, fontSize: 14 }}>👤</div>
+                <div>
+                  <div style={{ color: "#e2f4ff", fontSize: 11, fontFamily: "var(--font-display,'Orbitron',sans-serif)" }}>@User123</div>
+                  <div className="flex items-center gap-1"><span style={{ fontSize: 8 }}>🌐</span><span style={{ color: "#5baac8", fontSize: 9, fontFamily: "var(--font-body,'Rajdhani',sans-serif)" }}>{USER_NFTS} NFT</span></div>
+                </div>
+              </div>
+              <div className="flex flex-col items-center my-2">
+                <div className="relative" style={{ width: 130, height: 130 }}>
+                  <svg width="130" height="130" viewBox="0 0 130 130" overflow="visible">
+                    <defs><filter id="orutan-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
+                    <circle cx="65" cy="65" r="54" fill="none" stroke={`${C}20`} strokeWidth="8" />
+                    <motion.circle cx="65" cy="65" r="54" fill="none" stroke={C} strokeWidth="2" strokeDasharray={`${2*Math.PI*54}`} strokeDashoffset={`${2*Math.PI*54*(1-progress/100)}`} transform="rotate(-90 65 65)" filter="url(#orutan-glow)" animate={{ opacity:[0.4,1,0.4], strokeWidth:[2,5,2] }} transition={{ duration:2, repeat:Infinity, ease:"easeInOut" }} />
+                    <circle cx="65" cy="65" r="54" fill="none" stroke={C} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${2*Math.PI*54}`} strokeDashoffset={`${2*Math.PI*54*(1-progress/100)}`} transform="rotate(-90 65 65)" filter="url(#orutan-glow)" style={{ transition:"stroke-dashoffset 1.5s cubic-bezier(0.33,1,0.68,1)" }} />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <div style={{ fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:11, color:C, fontWeight:700 }}>{userLevel.name}</div>
+                    <div style={{ color:C, fontSize:16, fontWeight:700, fontFamily:"var(--font-body,'Rajdhani',sans-serif)" }}>{USER_NFTS}</div>
+                    <div style={{ color:"#5baac8", fontSize:8, fontFamily:"var(--font-body,'Rajdhani',sans-serif)" }}>/{nextLevel.required}</div>
+                  </div>
+                </div>
+                <div style={{ color:"#5baac8", fontSize:10, marginTop:4, fontFamily:"var(--font-body,'Rajdhani',sans-serif)" }}>Sie besitzen {USER_NFTS} NFTs</div>
+                <div style={{ color:"rgba(91,170,200,0.6)", fontSize:9, fontFamily:"var(--font-body,'Rajdhani',sans-serif)" }}>Nächstes: {nextLevel.name} ({nextLevel.required})</div>
+              </div>
+            </motion.div>
+            <motion.button whileHover={{ scale:1.03, boxShadow:`0 0 20px ${C}40` }} whileTap={{ scale:0.97 }} style={{ background:C, border:"none", borderRadius:8, padding:"10px", fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:10, fontWeight:700, color:"#001a2e", cursor:"pointer", letterSpacing:"0.08em" }}>NFT KAUFEN</motion.button>
+            <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }} style={{ background:`${C}14`, border:`1px solid ${C}40`, borderRadius:8, padding:"10px", fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:10, fontWeight:600, color:C, cursor:"pointer", letterSpacing:"0.08em" }}>MEHR ERFAHREN</motion.button>
+          </div>
+
+          {/* CENTER */}
+          <div className="flex-1 overflow-auto">
+            {/* Hero */}
+            <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ duration:0.8 }} className="relative overflow-hidden" style={{ height:220 }}>
+              <img src={PHOTO2.dance} alt="ORUTAN" style={{ width:"100%", height:"100%", objectFit:"cover", objectPosition:"center 40%" }} />
+              <div style={{ position:"absolute", inset:0, background:`linear-gradient(to bottom, rgba(1,6,8,0.05), rgba(1,6,8,0.85))` }} />
+              <div className="absolute inset-0 flex flex-col justify-end p-6">
+                <motion.p initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.35 }} style={{ fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:7, letterSpacing:"0.32em", color:"#ffffff", marginBottom:8 }}>ORUTAN CLUB · WENN DIE SONNE UNTERGEHT</motion.p>
+                <motion.h1 initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.5 }} style={{ fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:26, fontWeight:700, color:"#ffffff", letterSpacing:"0.04em", lineHeight:1.2 }}>
+                  Atmosphäre. Musik.<br /><span style={{ color:C }}>Bewegung. Community.</span>
+                </motion.h1>
+              </div>
+            </motion.div>
+
+            {/* Intro */}
+            <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.25 }} className="px-6 py-4" style={{ borderBottom:`1px solid ${C}15` }}>
+              <p style={{ fontFamily:"var(--font-body,'Rajdhani',sans-serif)", fontSize:14, color:"#e2f4ff", lineHeight:1.6, marginBottom:10 }}>
+                ORUTAN ist nicht einfach ein Club. Es ist ein Ort, an dem Menschen aus aller Welt zusammenkommen —<br />
+                <span style={{ color:"#5baac8", fontSize:13 }}>direkt am Meer · unter freiem Himmel · zwischen Sonnenuntergang und Bass.</span>
+              </p>
+              <div className="flex gap-2 flex-wrap">
+                {["Freiheit","Verbindung","International","Mit Seele"].map((tag,i) => (
+                  <motion.span key={tag} initial={{ opacity:0, y:4 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.35+i*0.07 }} whileHover={{ scale:1.06 }} style={{ fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:7, letterSpacing:"0.1em", color:C, border:`1px solid ${C}35`, borderRadius:20, padding:"3px 9px", cursor:"default" }}>{tag}</motion.span>
+                ))}
+              </div>
+            </motion.div>
+
+            <div className="px-6 mt-4 space-y-3">
+              {/* Tabs */}
+              <div className="flex gap-2">
+                {TABS.map((t,i) => (
+                  <motion.button key={t.key} onClick={() => setActiveTab(i)} whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }} style={{ background:activeTab===i ? C : `${C}00`, border:`1px solid ${activeTab===i ? C : `${C}35`}`, borderRadius:6, padding:"5px 12px", fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:8, fontWeight:600, color:activeTab===i ? "#001a2e" : C, cursor:"pointer", letterSpacing:"0.06em", transition:"background 0.2s" }}>{t.label}</motion.button>
+                ))}
+              </div>
+
+              {/* Tab card */}
+              <AnimatePresence mode="wait">
+                <motion.div key={activeTab} initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-8 }} transition={{ duration:0.28 }} className="rounded-xl overflow-hidden" style={{ border:`1px solid ${C}25` }}>
+                  <div className="relative overflow-hidden" style={{ height:160 }}>
+                    <img src={TABS[activeTab].img} alt={TABS[activeTab].label} style={{ width:"100%", height:"100%", objectFit:"cover" }} />
+                    <div style={{ position:"absolute", inset:0, background:`linear-gradient(to bottom, transparent 25%, rgba(1,6,8,0.88))` }} />
+                    <div className="absolute bottom-0 left-0 p-4">
+                      <div className="flex flex-wrap gap-2">
+                        {TABS[activeTab].tags.map(tag => (
+                          <span key={tag} style={{ fontFamily:"var(--font-body,'Rajdhani',sans-serif)", fontSize:9, color:C, background:`${C}18`, border:`1px solid ${C}30`, borderRadius:4, padding:"1px 7px" }}>{tag}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="px-4 py-3" style={{ background:"rgba(0,20,45,0.6)" }}>
+                    <p style={{ fontFamily:"var(--font-body,'Rajdhani',sans-serif)", fontSize:13, color:"#5baac8", lineHeight:1.65 }}>{TABS[activeTab].desc}</p>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Photo grid */}
+              <div className="grid grid-cols-3 gap-3">
+                {[
+                  { src:PHOTOS.beach,  label:"Der Strand",    sub:"Bass im Sand · Barfuß tanzen" },
+                  { src:PHOTOS.sunset, label:"Sonnenuntergang", sub:"Feuerstellen · Nacht-Energie" },
+                  { src:PHOTO2.nightclub,  label:"Die Menschen",  sub:"Niemand fragt, woher du kommst" },
+                ].map((item,i) => (
+                  <motion.div key={i} initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.3+i*0.09 }} whileHover={{ scale:1.03, boxShadow:`0 0 18px ${C}20` }} className="rounded-xl overflow-hidden" style={{ height:130, border:`1px solid ${C}20`, cursor:"pointer" }}>
+                    <div className="relative h-full">
+                      <img src={item.src} alt={item.label} style={{ width:"100%", height:"100%", objectFit:"cover" }} />
+                      <div style={{ position:"absolute", inset:0, background:"linear-gradient(to bottom, transparent 35%, rgba(1,6,8,0.82))" }} />
+                      <div className="absolute bottom-0 left-0 p-2">
+                        <p style={{ fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:8, fontWeight:700, color:C, marginBottom:2 }}>{item.label}</p>
+                        <p style={{ fontFamily:"var(--font-body,'Rajdhani',sans-serif)", fontSize:9, color:"rgb(255, 255, 255)" }}>{item.sub}</p>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+
+              
+              
+              {/* CTA */}
+              <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.52 }} className="rounded-xl flex items-center gap-5 mb-5" style={{ border:`1px solid ${C}25`, background:"rgba(0,10,25,0.6)", padding:"14px 16px" }}>
+                <div className="flex-1">
+                  <p style={{ fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:7, letterSpacing:"0.25em", color:`${C}80`, marginBottom:6 }}>EIN GEFÜHL, DAS BLEIBT</p>
+                  <div className="flex gap-2 flex-wrap">
+                    {["Die Musik","Die Energie","Die Menschen","Die Freiheit"].map(t => (
+                      <span key={t} style={{ fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:7, color:C, border:`1px solid ${C}35`, borderRadius:20, padding:"2px 8px" }}>{t}</span>
+                    ))}
+                  </div>
+                  <p style={{ fontFamily:"var(--font-body,'Rajdhani',sans-serif)", fontSize:12, color:"#5baac8", marginTop:8, fontStyle:"italic" }}>Ein Ort, an den man zurückdenkt. Und irgendwann zurückkehrt.</p>
+                </div>
+                <motion.button whileHover={{ scale:1.05, boxShadow:`0 0 22px ${C}50` }} whileTap={{ scale:0.96 }} style={{ background:C, border:"none", borderRadius:8, padding:"10px 22px", fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:9, fontWeight:700, color:"#001a2e", cursor:"pointer", letterSpacing:"0.08em", flexShrink:0 }}>NFT KAUFEN</motion.button>
+              </motion.div>
+            </div>
+          </div>
+
+          {/* RIGHT */}
+          <div className="flex flex-col gap-3 p-4 shrink-0" style={{ width:200, borderLeft:`1px solid ${C}20`, background:"rgba(3,11,24,0.6)" }}>
+            <div style={{ color:"#e2f4ff", fontFamily:"var(--font-display,'Orbitron',sans-serif)", fontSize:12, letterSpacing:"0.05em" }}>Belohnungen</div>
+            {LEVEL_THRESHOLDS.map(tier => {
+              const unlocked = USER_NFTS >= tier.required;
+              const pct = Math.min(Math.round((USER_NFTS/tier.required)*100),100);
+              return (
+                <motion.div key={tier.name} whileHover={{ borderColor:tier.color+"60", scale:1.02 }} whileTap={{ scale:0.98 }} className="rounded-lg px-3 py-2" style={{ background:unlocked?"rgba(0,20,45,0.8)":"rgba(0,10,25,0.5)", border:`1px solid ${unlocked?tier.color+"40":C+"18"}`, cursor:"pointer", transition:"border-color 0.2s" }}>
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center gap-1">
+                      {unlocked && <motion.span animate={{ scale:[1,1.2,1] }} transition={{ duration:2, repeat:Infinity }} style={{ color:tier.color, fontSize:10 }}>✓</motion.span>}
+                      <span style={{ color:unlocked?tier.color:"#5baac8", fontSize:10, fontFamily:"var(--font-display,'Orbitron',sans-serif)" }}>{tier.name}</span>
+                    </div>
+                    <span style={{ color:tier.color, fontSize:9, fontFamily:"var(--font-mono,'JetBrains Mono',monospace)" }}>{pct}%</span>
+                  </div>
+                  <div style={{ color:"rgba(91,170,200,0.6)", fontSize:8, fontFamily:"var(--font-body,'Rajdhani',sans-serif)" }}>{tier.required} NFTs · {tier.nights}</div>
+                  <div className="mt-1 rounded-full overflow-hidden" style={{ height:3, background:"rgba(0,212,255,0.08)" }}>
+                    <motion.div initial={{ width:0 }} animate={{ width:`${pct}%` }} transition={{ duration:1.2, ease:"easeOut" }} style={{ height:"100%", background:`linear-gradient(90deg,${tier.color}60,${tier.color})`, borderRadius:2, boxShadow:unlocked?`0 0 6px ${tier.color}80`:"none" }} />
+                  </div>
+                </motion.div>
+              );
+            })}
+            <div className="rounded-lg p-3 mt-1" style={{ background:"rgba(0,10,25,0.6)", border:`1px solid ${C}20` }}>
+              <div className="flex items-center gap-2 mb-2">
+                <span style={{ fontSize:14 }}>📸</span>
+                <span style={{ color:"#5baac8", fontSize:9, fontFamily:"var(--font-body,'Rajdhani',sans-serif)" }}>naturo.world</span>
+                <span className="ml-auto flex items-center gap-1">
+                  <motion.span animate={{ opacity:[1,0.4,1] }} transition={{ duration:2, repeat:Infinity }} style={{ fontSize:8 }}>🟢</motion.span>
+                  <span style={{ color:"#10b981", fontSize:8, fontFamily:"var(--font-body,'Rajdhani',sans-serif)" }}>14,4k</span>
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1">
+                {[PHOTOS.hero,PHOTOS.dj,PHOTOS.mixing,PHOTOS.beach,PHOTOS.sunset,PHOTOS.crowd].map((src,i) => (
+                  <motion.div key={i} whileHover={{ scale:1.1 }} whileTap={{ scale:0.9 }} className="rounded overflow-hidden" style={{ height:36, border:`1px solid ${C}18`, cursor:"pointer" }}>
+                    <img src={src} alt="" style={{ width:"100%", height:"100%", objectFit:"cover" }} />
+                  </motion.div>
+                ))}
+              </div>
+              <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }} className="w-full mt-2 py-1 rounded text-center" style={{ background:`${C}14`, border:`1px solid ${C}35`, color:C, fontSize:9, fontFamily:"var(--font-body,'Rajdhani',sans-serif)", cursor:"pointer" }}>Instagram ansehen</motion.button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
